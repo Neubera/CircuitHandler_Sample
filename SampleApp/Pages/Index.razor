@@ -1,0 +1,40 @@
+﻿@page "/"
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<SharedResource> L
+@inject ConcurrentUsersService UserService
+<PageTitle>Index</PageTitle>
+
+<h1>Hello, world!</h1>
+
+@L["SampleText"]
+<p>
+    User count: @Users
+</p>
+
+@code {
+    public int Users { get; set; }
+
+    protected override void OnInitialized()
+    {
+        UserService.OnUsersChanged += UpdateState;
+        UpdateState(UserService.Users);
+
+        base.OnInitialized();
+    }
+
+    public void UpdateState(int users)
+    {
+        InvokeAsync(() =>
+        {
+            Users = users;
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        UserService.OnUsersChanged -= UpdateState;
+
+    }
+
+}
